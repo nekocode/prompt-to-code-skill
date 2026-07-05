@@ -1,0 +1,28 @@
+# Python dev tooling (this repo only; runtime scripts are stdlib-only)
+.venv/
+venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Tool caches
+.impeccable/
+
+# Session planning files (working memory, not part of the skill)
+task_plan.md
+findings.md
+progress.md
+.planning/
+
+# OS
+.DS_Store
+
+# md
+*.local.md
+ARCHITECTURE.md
+CLAUDE.md

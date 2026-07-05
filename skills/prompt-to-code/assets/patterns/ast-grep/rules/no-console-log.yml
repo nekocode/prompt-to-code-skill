@@ -1,0 +1,16 @@
+# TEMPLATE: ast-grep rule (reliability ladder rung 3 — toolbelt).
+# Worked example: forbid console.log in application source.
+# The message must name the project rule in human language.
+#
+# Provenance: <which correction / how many sessions this rule came from>.
+
+id: no-console-log
+message: "Violation: this project logs via the logger module, not console.log."
+severity: error # decided at compile time: error (block) or warning (warn)
+language: TypeScript
+files: # scope: never blanket
+  - "src/**"
+ignores:
+  - "src/**/*.test.ts"
+rule:
+  pattern: console.log($$$ARGS)

@@ -1,0 +1,21 @@
+# TEMPLATE: entries for the project's .pre-commit-config.yaml (second layer).
+# Merge the needed entries into the existing `repos:` list; never replace the
+# file. If the project uses husky/lefthook instead, translate the same command
+# into that framework — mechanism is binding, the check command is logic.
+
+repos:
+  # Project check script (ladder rung 4)
+  - repo: local
+    hooks:
+      - id: todo-requires-ticket
+        name: "TODOs must reference a ticket (generated rule; see script message)"
+        entry: python3 scripts/check_example.py
+        language: system
+        pass_filenames: false
+
+  # Toolbelt example: secret scan (only if gitleaks is already a project dependency,
+  # or the user approved introducing it)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.3 # pin; drift is caught by the rule's native test
+    hooks:
+      - id: gitleaks

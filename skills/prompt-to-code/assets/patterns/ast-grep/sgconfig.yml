@@ -1,0 +1,8 @@
+# TEMPLATE: ast-grep project config wiring rules and their tests.
+# Lives at the project root. If the project already has one, merge the
+# ruleDirs/testConfigs entries instead of replacing the file.
+
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: rule-tests

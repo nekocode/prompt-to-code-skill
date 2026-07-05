@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "prompt-to-code",
+  "owner": {
+    "name": "nekocode",
+    "url": "https://github.com/nekocode"
+  },
+  "plugins": [
+    {
+      "name": "prompt-to-code",
+      "source": "./",
+      "description": "Compile the rules governing your coding agent (CLAUDE.md, AGENTS.md, chat history) into deterministic enforcement in your project's native toolchain — lint rules, hooks, pre-commit — each with a native test.",
+      "version": "0.1.0"
+    }
+  ]
+}

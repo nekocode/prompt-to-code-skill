@@ -1,0 +1,17 @@
+# TEMPLATE: project gitleaks config extending defaults with a project-specific
+# secret shape (reliability ladder rung 3 — toolbelt).
+# Lives at the project root as .gitleaks.toml; merge if one already exists.
+#
+# Provenance: <which correction / how many sessions this rule came from>.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "internal-service-token"
+description = "Violation: internal service tokens come from the vault, never from source."
+regex = '''\bsvc_[A-Za-z0-9]{32}\b'''
+
+[rules.allowlist]
+# Scope: never blanket. Narrowest exclusions the evidence supports.
+paths = ['''fixtures/''']

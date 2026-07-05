@@ -1,0 +1,10 @@
+# TEMPLATE: ast-grep test pair (>=1 valid, >=1 invalid), run via `ast-grep test`.
+# This is the native test AND the drift detector for the rule above.
+
+id: no-console-log
+valid:
+  - "logger.info('server started')"
+  - "console.error('fatal')"
+invalid:
+  - "console.log('debug output')"
+  - "console.log(user, session)"

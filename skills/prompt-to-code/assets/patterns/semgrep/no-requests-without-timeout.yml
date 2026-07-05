@@ -1,0 +1,20 @@
+# TEMPLATE: semgrep rule — use over ast-grep only when dataflow/pattern-not
+# logic is needed (reliability ladder rung 3).
+# Worked example: HTTP calls must set an explicit timeout.
+#
+# Provenance: <which correction / how many sessions this rule came from>.
+
+rules:
+  - id: no-requests-without-timeout
+    message: "Violation: HTTP calls in this project must set an explicit timeout."
+    severity: ERROR # decided at compile time: ERROR (block) or WARNING (warn)
+    languages: [python]
+    paths: # scope: never blanket
+      include:
+        - "src/**"
+    patterns:
+      - pattern-either:
+          - pattern: requests.get(...)
+          - pattern: requests.post(...)
+      - pattern-not: requests.get(..., timeout=..., ...)
+      - pattern-not: requests.post(..., timeout=..., ...)
