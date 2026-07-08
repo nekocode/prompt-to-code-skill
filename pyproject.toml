@@ -1,6 +1,6 @@
 [project]
 name = "prompt-to-code"
-version = "0.1.0"
+version = "0.2.0"
 description = "Dev tooling for the prompt-to-code Agent Skill (runtime scripts are stdlib-only)"
 # Runtime scripts must run on the python3 preinstalled on stock macOS (3.9);
 # ruff's inferred target-version enforces the floor at lint time.

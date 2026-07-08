@@ -10,7 +10,7 @@
       "name": "prompt-to-code",
       "source": "./",
       "description": "Compile the rules governing your coding agent (CLAUDE.md, AGENTS.md, chat history) into deterministic enforcement in your project's native toolchain — lint rules, pre-commit, slash commands — each with a native test.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }
