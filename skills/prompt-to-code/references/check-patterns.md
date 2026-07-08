@@ -124,17 +124,14 @@ Universal requirements for every generated check, regardless of backend:
 
 ## Wiring into enforcement layers
 
-- **Agent hooks** (primary wall): merge the snippet's `hooks` key into the
-  host hook config via `emit.py` `json_merge` — never replace the file.
-  Claude Code snippet: `assets/patterns/hooks/claude-settings-hooks.json`
-  (PostToolUse per-edit check, PreToolUse bypass guard, Stop full check).
-  Adapt matchers and commands to the compiled rules; a hook exiting 2 feeds
-  its stderr back to the agent and blocks, exit 0 passes. Give every hook a
-  `timeout` (a hung check must not wedge the user's session) and a
-  `statusMessage` naming what runs. Other hosts keep their own equivalent
-  config — the mechanism is binding, the command is logic.
-- **pre-commit** (second layer): merge entries into the project's existing
-  framework. Snippet: `assets/patterns/hooks/pre-commit-entries.yaml`.
+- **pre-commit** (primary wall): merge entries into the project's pre-commit
+  framework via `emit.py`; each entry invokes the compiled check by exit code
+  (non-zero blocks the commit, 0 passes). Snippet:
+  `assets/patterns/hooks/pre-commit-entries.yaml`. If the project uses husky
+  or lefthook, wire into that instead. If it has no framework at all,
+  introducing pre-commit is a dependency change — ask first, then tell the
+  user to run `pre-commit install` once. This skill does not write agent
+  hooks (host-tied, runtime-dependent); pre-commit is the wall.
 - **CI** (only if it already exists): add the check command to the existing
   workflow; `block` fails the run, `warn` reports.
 

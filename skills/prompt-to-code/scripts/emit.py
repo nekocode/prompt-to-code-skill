@@ -10,23 +10,29 @@ never depend on model behavior:
 - never write content that still contains a secret (section 10);
 - never write a .json file that does not parse, and never append to one
   (json_merge is the only JSON mutation);
-- never touch git — artifacts appear as a working-tree diff for review.
+- never touch git — artifacts appear as a working-tree diff for review;
+- when the manifest opts in with a "contract", refuse the whole batch (write
+  nothing) unless every rule op ships a paired native test and a scope — the
+  skill's own invariants (section 14), enforced instead of merely remembered.
 
 Input is a JSON manifest (file or stdin) with a list of operations:
 
     {"operations": [
-      {"op": "write",      "path": "...", "content": "...", "if_exists": "error|skip|replace"},
+      {"op": "write",      "path": "...", "content": "...", "if_exists": "error|skip|replace",
+                           "role": "rule|test|wiring", "scope": "<glob>"},
       {"op": "append",     "path": "...", "content": "..."},
       {"op": "json_merge", "path": "...", "value": {...}}
-    ]}
+    ], "contract": {}}
 
 - write: create a new file. "replace" must be explicit — the agent only uses
   it after surfacing the conflict per section 5.4 step 1.
 - append: create-or-append; skipped when the exact content is already present,
   which is what makes re-runs safe without a ledger (section 8).
-- json_merge: deep-merge into a JSON config (agent hook settings, etc.).
+- json_merge: deep-merge into a JSON config (a linter config block, etc.).
   Dictionaries merge recursively, lists append missing items, equal scalars
   are kept; a differing scalar is a conflict and fails the operation.
+- role/scope: optional per-op metadata. Handlers ignore them; the contract
+  check (opt-in via the top-level "contract" key) reads them.
 
 Output (stdout, JSON): a report listing the outcome of every operation.
 Exit code 1 if any operation failed.
@@ -181,12 +187,44 @@ _OPERATION_HANDLERS = {
 }
 
 
+def _check_contract(operations: list[dict]) -> list[str]:
+    """Product-contract checks for compiled rules, enforced only when the
+    manifest opts in via a top-level "contract" key. Each rule op (role="rule")
+    must ship a paired native test (some op with role="test") and a non-empty
+    scope. This makes the skill's own "no check without its test" and "missing
+    scope = compile error" invariants (section 14) a wall, not a prompt promise.
+    """
+    violations: list[str] = []
+    rules = [op for op in operations if op.get("role") == "rule"]
+    if rules and not any(op.get("role") == "test" for op in operations):
+        violations.append("a rule is emitted without a paired native test (no op with role='test')")
+    for op in rules:
+        scope = op.get("scope")
+        if not (isinstance(scope, str) and scope.strip()):
+            violations.append(
+                f"rule {op.get('path')!r} has no scope (missing scope = compile error)"
+            )
+    return violations
+
+
 def apply_manifest(project_root: Path, manifest: dict, dry_run: bool) -> dict:
     results = []
     failed = False
     operations = manifest.get("operations")
     if not isinstance(operations, list):
         raise SystemExit("error: manifest must contain an 'operations' list")
+    # Opt-in product contract: a violation fails the whole batch atomically, so
+    # a broken compile never lands half a wall (a rule without its test/scope).
+    if manifest.get("contract") is not None:
+        contract_violations = _check_contract(operations)
+        if contract_violations:
+            return {
+                "results": [
+                    {"op": "contract", "path": None, "result": f"error: {violation}"}
+                    for violation in contract_violations
+                ],
+                "failed": True,
+            }
     for operation in operations:
         record = {"op": operation.get("op"), "path": operation.get("path")}
         handler = _OPERATION_HANDLERS.get(operation.get("op", ""))

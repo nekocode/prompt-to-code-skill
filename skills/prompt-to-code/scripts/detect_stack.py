@@ -238,8 +238,10 @@ def detect_hook_layers(project_root: Path) -> dict:
         if lefthook_config:
             pre_commit_framework = {"framework": "lefthook", "config": lefthook_config}
 
-    # Agent hooks: the primary wall. Binding is host-specific (section 5.6);
-    # supporting a new host's project hook config = adding a table row.
+    # Agent hooks: detected for dedupe/informational use only. pre-commit is the
+    # primary wall (section 5.6) because it is git-native and host-agnostic;
+    # agent hooks are host-tied, so this skill no longer generates them. Existing
+    # ones are still surfaced so a re-run does not collide with them.
     agent_hooks = None
     for host, config_relative_path in _AGENT_HOST_HOOK_CONFIGS.items():
         config_path = project_root / config_relative_path

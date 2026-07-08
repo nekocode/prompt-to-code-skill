@@ -4,7 +4,7 @@
 
 一个 Agent Skill：把治理你 coding agent 的规则——*已声明*的（CLAUDE.md、
 AGENTS.md、风格指南）与从对话历史中*揭示*出的——编译成**写进项目自有工具链的
-确定性 enforcement**：lint 规则、agent hooks、pre-commit 条目、slash 命令，
+确定性 enforcement**：lint 规则、pre-commit 条目、slash 命令，
 每一条都附带一份原生测试。
 
 > 被记住的规则只是建议；被编译的检查才是墙。
@@ -36,7 +36,7 @@ coding agent 不会随时间自动变得更好协作：这个 session 声明的�
 落地      写进原生位置并 wire 进真实配置
           （绝不 auto-commit——工作树 diff 即交付物）
             ▼
-设闸      agent hooks（主墙）· pre-commit（第二层）
+设闸      pre-commit（主墙——git 原生、宿主无关）
           · 已有 CI 则顺带接入 · 检查失败时用规则原话 re-prompt agent
 ```
 
@@ -116,7 +116,8 @@ skills/prompt-to-code/
   scripts/              仅确定性步骤——零 LLM 调用、仅标准库
     intake.py             已声明文件扫描（默认）/ 历史扫描（opt-in），边界脱敏
     detect_stack.py       现场检测 linter/工具带/hooks，绝不持久化
-    emit.py               manifest 驱动的写入，硬守护栏
+    emit.py               manifest 驱动的写入，硬守护栏（可选 rule/test 契约）
+    selftest.py           跑检查的原生测试，按退出码报告 pass/fail
     redact.py             共享密钥脱敏
   assets/patterns/      各后端可复制的规则+测试模板
 tests/                脚本全量测试（强制 100% 覆盖）

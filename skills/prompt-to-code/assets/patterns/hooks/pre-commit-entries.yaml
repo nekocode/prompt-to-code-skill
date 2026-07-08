@@ -1,7 +1,9 @@
-# TEMPLATE: entries for the project's .pre-commit-config.yaml (second layer).
+# TEMPLATE: entries for the project's .pre-commit-config.yaml (the primary wall).
 # Merge the needed entries into the existing `repos:` list; never replace the
 # file. If the project uses husky/lefthook instead, translate the same command
-# into that framework — mechanism is binding, the check command is logic.
+# into that framework — mechanism is binding, the check command is logic. If the
+# project has no framework yet, introducing pre-commit is a dependency change:
+# ask first, then have the user run `pre-commit install` once to activate it.
 
 repos:
   # Project check script (ladder rung 4)

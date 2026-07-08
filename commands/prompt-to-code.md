@@ -1,5 +1,5 @@
 ---
-description: Compile governing prompts (CLAUDE.md, AGENTS.md, chat history) into deterministic enforcement — lint rules, hooks, pre-commit — written into this project's native toolchain, each with a native test.
+description: Compile governing prompts (CLAUDE.md, AGENTS.md, chat history) into deterministic enforcement — lint rules, pre-commit, slash commands — written into this project's native toolchain, each with a native test.
 allowed-tools: Read, Grep, Glob, Bash, Task, AskUserQuestion
 ---
 

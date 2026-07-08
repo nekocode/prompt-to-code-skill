@@ -5,7 +5,7 @@ English | [中文](README_zh.md)
 An Agent Skill that compiles the rules governing your coding agent — declared
 ones (CLAUDE.md, AGENTS.md, style guides) and ones revealed in conversation
 history — into **deterministic enforcement written into your project's own
-toolchain**: lint rules, agent hooks, pre-commit entries, slash commands, each
+toolchain**: lint rules, pre-commit entries, slash commands, each
 shipped with a native test.
 
 > A remembered rule is a suggestion; a compiled check is a wall.
@@ -41,7 +41,7 @@ COMPILE   dedupe against existing config · pick backend on the reliability
 EMIT      write into native locations, wire into real config
           (never auto-commits — the working-tree diff is the deliverable)
             ▼
-ENFORCE   agent hooks (primary wall) · pre-commit (second layer)
+ENFORCE   pre-commit (primary wall — git-native, host-agnostic)
           · CI if you already have it · failing checks re-prompt the agent
 ```
 
@@ -129,7 +129,8 @@ skills/prompt-to-code/
   scripts/              deterministic steps only — no LLM calls, stdlib only
     intake.py             declared-file scan (default) / history scan (opt-in), redacts
     detect_stack.py       detects your linters/toolbelt/hooks on the spot, never persisted
-    emit.py               manifest-driven writes with hard guardrails
+    emit.py               manifest-driven writes with hard guardrails (opt-in rule/test contract)
+    selftest.py           runs a check's native test, reports pass/fail by exit code
     redact.py             shared secret redaction
   assets/patterns/      copyable rule+test templates per backend
 tests/                full test suite for the scripts (100% coverage enforced)

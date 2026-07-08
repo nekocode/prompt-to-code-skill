@@ -232,6 +232,70 @@ class TestManifestHandling:
         assert (result, failed) == ("dry-run: validated", False)
         assert not (tmp_path / "s.json").exists()
 
+
+class TestContract:
+    """Opt-in product contract: a rule op must ship a paired test and a scope."""
+
+    def _rule(self, **extra):
+        return {"op": "write", "path": "rule.js", "content": "rule\n", "role": "rule", **extra}
+
+    def _test(self):
+        return {"op": "write", "path": "rule.test.js", "content": "test\n", "role": "test"}
+
+    def test_rule_without_test_fails_and_writes_nothing(self, tmp_path):
+        report = apply_manifest(
+            tmp_path,
+            {"operations": [self._rule(scope="**/*.js")], "contract": {}},
+            dry_run=False,
+        )
+        assert report["failed"] is True
+        assert "without a paired native test" in report["results"][0]["result"]
+        assert not (tmp_path / "rule.js").exists()
+
+    def test_rule_without_scope_fails(self, tmp_path):
+        report = apply_manifest(
+            tmp_path,
+            {"operations": [self._rule(), self._test()], "contract": {}},
+            dry_run=False,
+        )
+        assert report["failed"] is True
+        assert "has no scope" in report["results"][0]["result"]
+        assert not (tmp_path / "rule.js").exists()
+
+    def test_rule_with_blank_scope_fails(self, tmp_path):
+        report = apply_manifest(
+            tmp_path,
+            {"operations": [self._rule(scope="  "), self._test()], "contract": {}},
+            dry_run=False,
+        )
+        assert report["failed"] is True
+        assert "has no scope" in report["results"][0]["result"]
+
+    def test_rule_with_test_and_scope_is_written(self, tmp_path):
+        report = apply_manifest(
+            tmp_path,
+            {"operations": [self._rule(scope="**/*.js"), self._test()], "contract": {}},
+            dry_run=False,
+        )
+        assert report["failed"] is False
+        assert (tmp_path / "rule.js").read_text() == "rule\n"
+        assert (tmp_path / "rule.test.js").read_text() == "test\n"
+
+    def test_contract_without_rule_ops_passes(self, tmp_path):
+        report = apply_manifest(
+            tmp_path,
+            {"operations": [{"op": "append", "path": "wire.txt", "content": "x"}], "contract": {}},
+            dry_run=False,
+        )
+        assert report["failed"] is False
+        assert (tmp_path / "wire.txt").exists()
+
+    def test_role_ignored_without_contract_key(self, tmp_path):
+        # No "contract" key → the contract check is skipped; role/scope are inert.
+        report = apply_manifest(tmp_path, {"operations": [self._rule()]}, dry_run=False)
+        assert report["failed"] is False
+        assert (tmp_path / "rule.js").read_text() == "rule\n"
+
     def test_dry_run_still_catches_secrets(self, tmp_path):
         _, failed = apply_one(
             tmp_path,
